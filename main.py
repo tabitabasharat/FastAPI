@@ -1,52 +1,32 @@
 from fastapi import FastAPI
 from typing import Optional
 from pydantic import BaseModel
-from unicorn import uvicorn
-
 app = FastAPI()
 
+@app.get('/')
+def home():
+    return {"mesg":"home page"}
 
-@app.get('/blog')
-
-def  index(limit=10, published:bool = True, sort: Optional[str] = None):
-    if published:
-      return {'data': f'{limit} published blog list'}
-    else:
-      return {'data': f'{limit} all blog list'}
-
-
-
-@app.get('/blog/unpublished') 
-def unpublished():
-    return {'data':"all unpublished blogs"}
-
-
-
-@app.get('/blog/{id}')
-
-def show(id:int):
-    return {'data': id}
-
-
-@app.get('/blog/{id}/comments')
-
-def comments(id, limt=10):
+@app.get('/greet')
+def greet():
     return{
-        "data":  {
-            "commets":id,
-            } 
+        'msg':"hellow world"
+    } 
+
+@app.get('/greet/{name}') # in path if we add id here then in our localhost we gonna defie it like eg /greet/tabita suppose but if we dont add id here in this line and add it the func() param then it will cll it as qurey param then we need to add ? with it and it'd be like /greet/?name=tabita#
+def greetFullname(name:str,age:Optional[int] = None       ):
+    return {"msg":f"hello its {name} and you are {age} yrs"}
+
+
+class Student(BaseModel):
+    name:str
+    age:int
+    roll:int
+
+@app.post('/create_std')
+def create_std(std:Student):
+    return {
+        'name':std.name,
+        'age':std.age,
+        'roll':std.roll
     }
-
-class Blog (BaseModel):
-    title: str
-    body: str
-    published: Optional[bool]
-    tags: list[str] = []
-   
-    
-@app.post('/blog')
-def create_blog(requset:Blog):
-    return {'data': f'blog is created with title as {requset.title}'}
-
-# if __name__ == "__main__":
-#     uvicorn.run(app, host='127.0.01',port ="9000")
