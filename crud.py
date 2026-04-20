@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, status
+from fastapi.exceptions import HTTPException
 from pydantic import BaseModel
 
 books = [
@@ -25,7 +26,7 @@ books = [
         "title": "The Palace of Illusions",
         "author": "Chitra Banerjee Divakaruni",
         "publish_date": "2008-02-12"
-    }
+    } 
 ]
 
 app = FastAPI()
@@ -33,6 +34,17 @@ app = FastAPI()
 @app.get('/book')
 def get_book():
     return books
+
+@app.get("/book/{book_id}")
+def get_book(book_id: int):
+    for book in books:
+        if book['id'] == book_id:
+            return book
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Book not found"
+    )
 
 class Book(BaseModel):
     id:int
@@ -44,9 +56,28 @@ class Book(BaseModel):
 def create_book(book: Book):
     books.append(book.dict())
     return book
-    # return {
-    #     "id": book.id
-    #     "title":book.title
-    #     "author":book.author
-    #     "pulish_date":book.publish_date
-    # }
+
+class BookUpdate(BaseModel):
+    title:str
+    author:str
+    publish_date:str
+ 
+@app.put("/book/{book_id}")
+def update_book(book_id:int, book_update: BookUpdate):
+    for book in books:
+        if book['id'] == book_id:
+            book['title'] = book_update.title
+            book['author'] = book_update.author
+            book['publish_date'] = book_update.publish_date
+            return book
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Book not found"
+    )
+
+@app.delete("/book/{book_id}")
+def delete_book(book_id:int):
+    for book in books:
+        if book['id'] == book_id:
+            books.remove(book)
+            return {"Message":"Our Book Deleted"}
